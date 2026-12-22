@@ -31,6 +31,12 @@ foreground = api("GetForegroundWindow", w.HWND)
 activate = api("SetForegroundWindow", w.BOOL, w.HWND)
 get_rect = api("GetWindowRect", w.BOOL, w.HWND, ct.POINTER(w.RECT))
 get_class = api("GetClassNameW", ct.c_int, w.HWND, w.LPWSTR, ct.c_int)
+get_menu = api("GetMenu", w.HMENU, w.HWND)
+get_submenu = api("GetSubMenu", w.HMENU, w.HMENU, ct.c_int)
+menu_count = api("GetMenuItemCount", ct.c_int, w.HMENU)
+menu_text = api("GetMenuStringW", ct.c_int, w.HMENU, w.UINT, w.LPWSTR, ct.c_int, w.UINT)
+menu_id = api("GetMenuItemID", w.UINT, w.HMENU, ct.c_int)
+key_event = api("keybd_event", None, w.BYTE, w.BYTE, w.DWORD, w.WPARAM)
 get_id = api("GetDlgCtrlID", ct.c_int, w.HWND)
 post = api("PostMessageW", w.BOOL, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 send = api("SendMessageTimeoutW", w.LPARAM, w.HWND, w.UINT, w.WPARAM, w.LPARAM,
@@ -156,11 +162,43 @@ class Native:
                 break
         raise ValueError("Startup timeout at " + self.stage)
 
+    @staticmethod
+    def menu_items(menu):
+        for i in range(menu_count(menu)):
+            buf = ct.create_unicode_buffer(256)
+            menu_text(menu, i, buf, len(buf), 0x400)  # MF_BYPOSITION
+            label = buf.value.split("\t")[0].replace("&", "").lower()
+            yield i, " ".join(label.split())
+
+    def open_shove(self):
+        menu = get_menu(self.pad)
+        for i, title in self.menu_items(menu):
+            if title != "real":
+                continue
+            sub = get_submenu(menu, i)
+            for j, label in self.menu_items(sub):
+                if label.rstrip(" .") == "shove timbers":
+                    item = menu_id(sub, j)
+                    require(0 < item < 65536, "Invalid menu command")
+                    require(post(self.pad, 0x111, item, 0), "Menu dispatch failed")
+                    return "Real menu"
+        # Owner-drawn menus may have no native text. Send the documented
+        # Shift+F10 shortcut to the focused control on this disposable desktop.
+        require(self.owns(foreground()) and foreground() == self.pad, "Inactive pad")
+        key_event(0x10, 0x2a, 0, 0)
+        try:
+            key_event(0x79, 0x44, 0, 0)
+            key_event(0x79, 0x44, 2, 0)
+        finally:
+            key_event(0x10, 0x2a, 2, 0)
+        return "Shift+F10"
+
     def select(self):
         require(self.pad and foreground() == self.pad, "Inactive pad")
-        require(post(self.pad, 0x102, ord(","), 1), "Shove command failed")
+        method = self.open_shove()
         self.shove = wait_for(lambda: next((h for h in self.handles()
-                              if caption(h).startswith("shove timber / sleeper")), None), "shove")
+                              if caption(h).startswith("shove timber / sleeper")), None), "shove via " + method)
+        time.sleep(.35)
         items = self.controls(self.shove)
         drops = [h for h, k, s in items if k == "Button" and not s and size(h)[1] > size(h)[0]]
         require(len(drops) == 1, f"Unexpected drop controls {len(drops)}")
