@@ -89,8 +89,19 @@ class Export:
         time.sleep(.25)
 
     def configure(self):
+        # 564G separately requires a mouse-up on the quick intent, even
+        # when Other is already checked. Hide the two other settings groups
+        # so the intent radio has a unique name. Each choice opens settings.
         self.radio("other exports")
-        self.stage = "other exports notice"
+        self.acknowledge()
+        self.app.click(self.control(self.form, "hide settings", True))
+        self.control(self.form, "show settings", True)
+        self.radio("other")
+        self.acknowledge()
+        self.control(self.form, "hide settings", True)
+
+    def acknowledge(self):
+        self.stage = "manual settings notice"
         def notice():
             for h in self.app.handles():
                 if h in (self.form, self.app.pad):
@@ -100,8 +111,8 @@ class Export:
                     return buttons[0][0]
             return None
         self.app.click(wait_for(notice, self.stage))
-        wait_for(lambda: enabled(self.form), "other exports accepted")
-        self.control(self.form, "hide settings", True)
+        wait_for(lambda: enabled(self.form), "manual settings accepted")
+        time.sleep(.25)
 
     def tab(self, index):
         self.stage = "mode tab" if index else "export tab"
