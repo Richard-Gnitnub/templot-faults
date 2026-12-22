@@ -2,6 +2,8 @@
 
 ## Exit-road chairs on a twisted E timber
 
+[564G correction and regression checks](FIX.md) · The original observation below remains the reference for both builds.
+
 **Reproduced in 564G.** After one clockwise click on E16, the main-side chair moved almost four times as far as the timber crossing. The turnout-side chair moved left while its crossing moved right. Splitting the exit first removed the large error.
 
 The table gives model millimetres along the straight rails. Positive means right on the trackpad. The intersection comes from the twisted timber centre line. The chair positions come from a separate trace that reproduced the unchanged build’s display.
