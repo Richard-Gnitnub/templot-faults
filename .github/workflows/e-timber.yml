@@ -38,9 +38,10 @@ jobs:
           sha256sum -c measurements.sha256
           sha256sum -c candidate.sha256
           sha256sum -c windows/evidence.sha256
+          sha256sum -c windows/stub.sha256
           python -B -m unittest -v test_chairs test_fix test_guard
           python -B -m unittest discover -s windows -v
           python -B chairs.py | tee -a "$GITHUB_STEP_SUMMARY"
           echo '### 564G candidate checks passed' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Both hands, straight and curved E16, E22, BOX and export observations passed. The isolated Pascal fixture rejected both damaged controls.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Both hands, E16, E22, BOX and earlier export observations passed. Pascal fixtures rejected missing and damaged guards. Reduced E16 retained its outline and webs.' >> "$GITHUB_STEP_SUMMARY"
         shell: bash

@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile
 
-PINS = json.loads(Path(__file__).with_name("pins.json").read_text())
-ARCHIVE = "8c66eb3ec7efe974c5778935eefc3a0d6f2662809b43dd10b157deeddcc52b34"
+PINS = json.loads(Path(__file__).with_name("stub_pins.json").read_text())
+ARCHIVE = "c1cf74185342a79914247d8d315da51e19a6322fbbf2fa931a5ccdc36f5f4382"
 HOST = "release-assets.githubusercontent.com"
 PREFIX = "/github-production-release-asset/1507658265/"
 

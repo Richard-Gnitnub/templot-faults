@@ -1,0 +1,11 @@
+{
+  "old.exe": "2bf53aded0eedb519237ad1196db77e3ba07fd03541b8cb6be7a551f0dde64b7",
+  "new.exe": "7bf9e41d4e9b78a3cb745eda3211bae2326469c858dbde8a1d94fe85dfabe87a",
+  "old-probe.exe": "429a7ca25dd7147ba559b93a8918a9efa00c1c08061c8803b539fa81a65e9e24",
+  "new-probe.exe": "53728baa9915e3e28fca226c95ae6734ece1e830b70665b22033a26880e7d39e",
+  "straight.box": "6aa9606c7a454d60f95d6abdf68e62c372cb981e09b330d85166a8327fd3a058",
+  "curve.box": "b10edd556eebd4dde9f041b5396e3dad0df2f6e0ed93139e56124a37d5c364d7",
+  "manual.box": "dc5e4b2a22063ce238ed1fe06edcc4f5a4ce73522644652cc0d49be13ad6d5d3",
+  "cross.box": "9e47e83e45cb5af62abda857bcf05e0c9fa8525c10fc0d6e1e6013c22113c877",
+  "joined.box": "cc05767d42ba0cdf1528e93176d961d467ce8bc65b3327742b90ce292896975a"
+}

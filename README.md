@@ -2,6 +2,8 @@
 
 ## Exit-road chairs on a twisted E timber
 
+[Reduced crossover sleepers and per-rail support](REDUCED.md) covers the follow-up to the pivot correction.
+
 [564G correction and regression checks](FIX.md) · The original observation below remains the reference for both builds.
 
 **Reproduced in 564G.** After one clockwise click on E16, the main-side chair moved almost four times as far as the timber crossing. The turnout-side chair moved left while its crossing moved right. Splitting the exit first removed the large error.

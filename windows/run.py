@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from inputs import PINS, hosted, require
-from measurements import CASES, check_trace
+from stub_checks import CASES, FORCED, check_redraws, compare
 
 
 @contextmanager
@@ -67,10 +67,7 @@ def measure(build, case, mode):
         state = call("inspect")
         require(state["pad"] and state["active"], "Inactive trackpad")
         if mode == "probe":
-            result = check_trace(call("seats")["trace"], case, build)
-            if case == "stub":
-                print("Diagnostic only. Physical seating FAIL. Neither rail intersects the stub.")
-            return result
+            return check_redraws(call("seats")["trace"], case, build)
         if case in ("cross", "joined"):
             # E16 belongs to the stored background, not the other control template.
             return state
@@ -89,12 +86,18 @@ def main():
     errors = []
     for case in sys.argv[1:]:
         require(case in CASES, "Unknown scenario")
-        modes = ("probe",) if case == "stub" else ("standard", "probe")
+        modes = ("probe",) if case in FORCED else ("standard", "probe")
+        baseline = None
         for mode in modes:
             for build in ("old", "new"):
                 root.mkdir()
                 try:
                     result = measure(build, case, mode)
+                    if mode == "probe":
+                        if build == "old":
+                            baseline = result
+                        else:
+                            compare(baseline, result)
                     print("VERIFIED", case, mode, build, json.dumps(result), flush=True)
                 except (ValueError, OSError, KeyError) as error:
                     print("FAILED", case, mode, build, str(error), flush=True)

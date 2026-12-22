@@ -9,6 +9,7 @@ from ctypes import wintypes as w
 from pathlib import Path
 
 from inputs import PINS, hosted, require, verify
+from stub_checks import FORCED, source_case
 
 
 USER = ct.WinDLL("user32", use_last_error=True)
@@ -30,6 +31,7 @@ enabled = api("IsWindowEnabled", w.BOOL, w.HWND)
 foreground = api("GetForegroundWindow", w.HWND)
 activate = api("SetForegroundWindow", w.BOOL, w.HWND)
 get_rect = api("GetWindowRect", w.BOOL, w.HWND, ct.POINTER(w.RECT))
+get_title = api("GetWindowTextW", ct.c_int, w.HWND, w.LPWSTR, ct.c_int)
 get_class = api("GetClassNameW", ct.c_int, w.HWND, w.LPWSTR, ct.c_int)
 get_menu = api("GetMenu", w.HMENU, w.HWND)
 get_submenu = api("GetSubMenu", w.HMENU, w.HMENU, ct.c_int)
@@ -47,6 +49,13 @@ def message(hwnd, code, arg=0, param=0):
     value = w.LPARAM()
     require(send(hwnd, code, arg, param, 3, 500, ct.byref(value)), "Window unresponsive")
     return value.value
+
+
+def window_title(hwnd):
+    # Read top-level titles without waiting on the app's startup message loop.
+    buf = ct.create_unicode_buffer(512)
+    get_title(hwnd, buf, len(buf))
+    return " ".join(buf.value.split())
 
 
 def caption(hwnd):
@@ -85,7 +94,7 @@ class Native:
         self.trail = []
         self.case, self.build, self.probe = case, build, probe
         self.exe = build + ("-probe.exe" if probe else ".exe")
-        self.box = ("straight" if case == "stub" else case) + ".box"
+        self.box = source_case(case) + ".box"
         self.root = Path("C:/TEMPLOT_DEV")
 
     def owns(self, hwnd):
@@ -130,7 +139,7 @@ class Native:
         while time.monotonic() < until:
             time.sleep(.2)
             require(self.proc.poll() is None, "Early exit")
-            views = [(h, caption(h)) for h in self.handles()]
+            views = [(h, window_title(h)) for h in self.handles()]
             pad = next((h for h, s in views if "trackpad :" in s and
                         "no mouse actions active" in s), None)
             if pad and foreground() == pad and "welcome to TEMPLOT" in self.trail:
@@ -252,9 +261,11 @@ class Native:
             data = (folder / name).read_bytes()
             verify(name, data)
             path.write_bytes(data)
-        if self.case == "stub":
+        if self.case in FORCED:
             require(self.probe, "Diagnostic-only case")
-            (self.root / "reduced.flag").touch(exist_ok=True)
+            (self.root / "reduced.flag").touch(exist_ok=False)
+            if self.case in ("main", "far", "both"):
+                (self.root / (self.case + ".flag")).touch(exist_ok=False)
         require(not (self.root / "seats.log").exists(), "Stale trace")
         self.proc = subprocess.Popen([str(exe)], cwd=app, stdin=subprocess.DEVNULL,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
