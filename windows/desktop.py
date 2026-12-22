@@ -196,8 +196,13 @@ class Native:
     def select(self):
         require(self.pad and foreground() == self.pad, "Inactive pad")
         method = self.open_shove()
-        self.shove = wait_for(lambda: next((h for h in self.handles()
-                              if caption(h).startswith("shove timber / sleeper")), None), "shove via " + method)
+        # Lazarus embeds this tool window inside the pad. Only the
+        # subsequent timber selector is a top-level modal dialog.
+        def find_shove():
+            return next((h for h in self.handles(self.pad)
+                         if caption(h).startswith("shove timber / sleeper")), None)
+
+        self.shove = wait_for(find_shove, "shove via " + method)
         time.sleep(.35)
         items = self.controls(self.shove)
         drops = [h for h, k, s in items if k == "Button" and not s and size(h)[1] > size(h)[0]]
@@ -207,7 +212,7 @@ class Native:
                          if caption(h).startswith("select timber")), None), "selector")
         time.sleep(.3)
         items = self.controls(dialog)
-        combos = [h for h, k, _ in items if k == "ComboBox"]
+        combos = [h for h, k, _ in items if k in ("ComboBox", "LCLComboBox")]
         oks = [h for h, k, s in items if k == "Button" and s.replace(" ", "").replace("&", "") == "OK"]
         require(len(combos) == len(oks) == 1, f"Selector controls {len(combos)}/{len(oks)}")
         combo = combos[0]
