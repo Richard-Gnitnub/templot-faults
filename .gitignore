@@ -1,0 +1,11 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+*.exe
+*.box
+*.BOX
+*.png
+*.zip
+*.log
+/private/
