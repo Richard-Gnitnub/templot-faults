@@ -2,7 +2,7 @@ name: Native Windows 564G
 on:
   workflow_dispatch:
   pull_request:
-    branches: [codex/564g-crossover-windows]
+    branches: [codex/564g-stub-chairs]
 
 permissions:
   contents: read
@@ -12,11 +12,18 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-       github.head_ref == 'codex/564g-stub-chairs')
+       github.head_ref == 'codex/564g-native-exports')
     strategy:
       fail-fast: false
       matrix:
         cases: ['straight stub stub_cross', 'curve stub_curve stub_joined', 'cross joined', 'manual main far both']
+        include:
+          - cases: straight
+            exports: true
+          - cases: curve
+            exports: true
+          - cases: stub
+            exports: true
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -41,4 +48,8 @@ jobs:
         run: |
           git rev-parse HEAD
           git -C mcp-source rev-parse HEAD
-          python -Bu windows/run.py ${{ matrix.cases }}
+          if ('${{ matrix.exports }}' -eq 'true') {
+            python -Bu windows/run_exports.py ${{ matrix.cases }}
+          } else {
+            python -Bu windows/run.py ${{ matrix.cases }}
+          }

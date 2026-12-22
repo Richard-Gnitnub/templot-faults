@@ -45,7 +45,7 @@ def connect(build, case, mode):
         rpc("notifications/initialized", {}, True)
         names = {t["name"] for t in rpc("tools/list", {})["tools"]}
         require(names == {"templot_" + n for n in
-                          ("status", "start", "inspect", "shove", "seats", "stop")}, "MCP tools")
+                          ("status", "start", "inspect", "shove", "seats", "export", "stop")}, "MCP tools")
         try:
             yield call
         finally:

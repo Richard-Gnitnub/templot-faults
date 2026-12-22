@@ -286,6 +286,9 @@ class Native:
         if name == "inspect":
             return {"pad": self.owns(self.pad) and "trackpad :" in caption(self.pad),
                     "active": self.pad == foreground(), "stage": self.stage}
+        if name == "export":
+            from export_ui import export_files
+            return export_files(self)
         if name == "shove":
             return self.select()
         if name == "seats":
@@ -312,6 +315,7 @@ if __name__ == "__main__":
         "start": "Open the selected BOX file on the hosted Windows desktop.",
         "inspect": "Check the application-owned trackpad.",
         "shove": "Select the sole E16 shove and read its dimensions.",
+        "export": "Save COT DXF and raw STL, then press-fit 2D DXF on the test desktop.",
         "seats": "Read the isolated diagnostic trace.",
         "stop": "Stop this Templot process.",
     }.items()}

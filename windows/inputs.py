@@ -11,7 +11,8 @@ from urllib.parse import urlsplit
 from zipfile import ZipFile
 
 PINS = json.loads(Path(__file__).with_name("stub_pins.json").read_text())
-ARCHIVE = "c1cf74185342a79914247d8d315da51e19a6322fbbf2fa931a5ccdc36f5f4382"
+PINS["original.exe"] = json.loads(Path(__file__).with_name("pins.json").read_text())["old.exe"]
+ARCHIVE = "10e65c7c1f7d8af9148b2761f8a8f5fb0dcfe9f9b4ebdd98c67a8f2527c638cd"
 HOST = "release-assets.githubusercontent.com"
 PREFIX = "/github-production-release-asset/1507658265/"
 
@@ -48,7 +49,7 @@ def fetch(url):
             response = connection.getresponse()
             if response.status != 200:
                 raise ValueError
-            data = response.read(20_000_001)
+            data = response.read(24_908_390)
         finally:
             connection.close()
     except (ValueError, OSError, http.client.HTTPException):
