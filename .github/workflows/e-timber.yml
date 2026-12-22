@@ -1,0 +1,36 @@
+name: E-timber chair positions
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e-timber-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: E-timber measurements
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify measurements and controls
+        run: |
+          git rev-parse HEAD
+          python -VV
+          sha256sum -c measurements.sha256
+          python -B -m unittest -v test_chairs
+          python -B chairs.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
