@@ -1,0 +1,96 @@
+name: Native Windows 564G
+run-name: 564G · ${{ github.event.pull_request.head.sha || github.sha }}
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-564g-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+      (!github.event.pull_request.draft &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    environment:
+      name: 564g-${{ github.event.pull_request.head.sha || github.sha }}
+      deployment: false
+    strategy:
+      fail-fast: false
+      matrix:
+        cases: ['straight stub stub_cross', 'curve stub_curve stub_joined', 'cross joined', 'manual main far both']
+        include:
+          - cases: straight
+            exports: true
+          - cases: curve
+            exports: true
+          - cases: stub
+            exports: true
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: Richard-Gnitnub/templot-mcp
+          ref: 549c6337e4a23d5afe608796575c7fadfea9a086
+          path: mcp-source
+          persist-credentials: false
+      - name: Check both revisions before opening private inputs
+        run: |
+          if ((git rev-parse HEAD) -ne '${{ github.event.pull_request.head.sha || github.sha }}') {
+            throw 'Unexpected checkout'
+          }
+          if ((git -C mcp-source rev-parse HEAD) -ne '549c6337e4a23d5afe608796575c7fadfea9a086') {
+            throw 'Unexpected Templot MCP checkout'
+          }
+      - name: Verify the temporary signed package
+        env:
+          TEMPLOT_URL: ${{ secrets.E_TIMBER_WIN64_INPUT }}
+          NATIVE_RUNNER: ${{ runner.environment }}
+        run: python -B windows/inputs.py
+      - name: Start 564G and check E16 via Templot MCP
+        env:
+          NATIVE_RUNNER: ${{ runner.environment }}
+        run: |
+          git rev-parse HEAD
+          git -C mcp-source rev-parse HEAD
+          if ('${{ matrix.exports }}' -eq 'true') {
+            python -Bu windows/run_exports.py ${{ matrix.cases }}
+          } else {
+            python -Bu windows/run.py ${{ matrix.cases }}
+          }
+
+  placement:
+    name: 564G Windows placement
+    needs: native
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    steps:
+      - name: Require all four chair groups and three export groups
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.native.result }}
+        shell: bash
+        run: |
+          test "$RESULT" = success
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest" |
+            jq -e '[.jobs[] | select(.conclusion == "success") | .name] | sort == ([
+              "native (straight stub stub_cross)", "native (curve stub_curve stub_joined)",
+              "native (cross joined)", "native (manual main far both)",
+              "native (straight, true)", "native (curve, true)", "native (stub, true)"
+            ] | sort)'
