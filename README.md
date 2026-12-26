@@ -69,14 +69,15 @@ sha256sum -c measurements.sha256
 .venv/bin/python -B chairs.py
 ```
 
-GitHub Actions checks the recorded data and reports the results on pull requests. A green check confirms that the measurements still demonstrate the fault and the controls still pass. GUI acquisition runs separately through Templot MCP. Keep application binaries, source trees, screenshots and personal layouts outside the repository.
+GitHub Actions reports whether the measurements ran on each pull request. GUI acquisition runs separately through Templot MCP. Keep application binaries, source trees, screenshots and personal layouts outside the repository.
 
 ### Merging a 564G investigation
 
 Open a draft against `main`. Review the combined diff and record the exact head commit. The owner authorises each merge. The required checks are **E-timber measurements** and **564G Windows placement**. Use GitHub auto-merge only for an authorised revision. The branch must be current with `main`.
 
-- The [measurement workflow](.github/workflows/e-timber.yml) runs for PRs, including drafts, and again on the merged commit.
-- The [Windows workflow](.github/workflows/windows-564g.yml) runs when a same-repository PR to `main` becomes ready, opens, reopens or changes. The placement check requires four desktop groups and three export groups. Drafts cannot pass placement until ready. A manual dispatch runs the same suite on a selected branch.
+- **Documentation only.** Both required checks report chair tests as **NOT RUN** when the [complete change](.github/ci/chair_scope.py) contains only ordinary, non-executable `README.md`, `FIX.md`, `REDUCED.md`, Markdown under `docs/` or `enhancements/`, or the Sketchboard [file register](enhancements/sketchboard/file-register.csv). No Windows runner or private package is needed. These files must remain independent of chair tests. Remove an exemption before using a document as a test input.
+- **All other changes.** Code, tests, evidence, workflow edits, mixed changes and uncertain comparisons require full checks. Each PR compares its base with the entire head, including both paths of a rename. The [measurement workflow](.github/workflows/e-timber.yml) covers drafts and checks the push to `main` against the previous tip. A manual dispatch always requests full tests.
+- The [Windows workflow](.github/workflows/windows-564g.yml) checks the routing rules on every PR to `main`. For full checks, placement requires all four desktop groups and three export groups from a ready same-repository PR or a manual branch run. A skipped, missing or failed group blocks placement. Run the routing regressions locally with `python3 -IB .github/ci/test_chair_scope.py -v`.
 - Stage inputs only for a trusted revision before marking ready. A fresh run needs the private test package listed in [the input verifier](windows/inputs.py). The maintainer stages it as an unpublished draft, verifies the download, and sets a short-lived signed URL as the environment secret `E_TIMBER_WIN64_INPUT`. Use environment `564g-<full commit SHA>` restricted to `refs/pull/<number>/merge` for the PR or to the exact branch for manual dispatch. Never pass the URL as a workflow input. Remove temporary staging after the run, including on failure. For a changed head, stage the reviewed revision and rerun the full workflow.
 - Verify 34 desktop results, eight export sessions and 24 file digests. The placement check covers chair geometry. Raw STL mesh defects remain a separate failure. No release or manufacturing approval follows from these checks.
 

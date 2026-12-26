@@ -23,16 +23,37 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+          fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
+      - name: Classify the complete change
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          # Only the base revision can grant an exemption. Manual runs have no base.
+          policy="$BASE:.github/ci/chair_scope.py"
+          if [[ -n "$BASE" ]] && git cat-file -e "$policy" 2>/dev/null; then
+            git cat-file blob "$policy" | python3 -I - "$BASE" >> "$GITHUB_OUTPUT"
+          else
+            echo 'docs_only=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Record documentation-only change
+        if: steps.scope.outputs.docs_only == 'true'
+        run: echo 'Documentation only. E-timber measurements NOT RUN.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install Free Pascal for the isolated guard test
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y fp-compiler
           fpc -iV
       - name: Verify measurements and controls
+        if: steps.scope.outputs.docs_only != 'true'
         run: |
           git rev-parse HEAD
           python -VV
