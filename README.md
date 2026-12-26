@@ -79,3 +79,7 @@ Open a draft against `main`. Review the combined diff and record the exact head 
 - The [Windows workflow](.github/workflows/windows-564g.yml) runs when a same-repository PR to `main` becomes ready, opens, reopens or changes. The placement check requires four desktop groups and three export groups. Drafts cannot pass placement until ready. A manual dispatch runs the same suite on a selected branch.
 - Stage inputs only for a trusted revision before marking ready. A fresh run needs the private test package listed in [the input verifier](windows/inputs.py). The maintainer stages it as an unpublished draft, verifies the download, and sets a short-lived signed URL as the environment secret `E_TIMBER_WIN64_INPUT`. Use environment `564g-<full commit SHA>` restricted to `refs/pull/<number>/merge` for the PR or to the exact branch for manual dispatch. Never pass the URL as a workflow input. Remove temporary staging after the run, including on failure. For a changed head, stage the reviewed revision and rerun the full workflow.
 - Verify 34 desktop results, eight export sessions and 24 file digests. The placement check covers chair geometry. Raw STL mesh defects remain a separate failure. No release or manufacturing approval follows from these checks.
+
+## Engineering enhancements
+
+- [RVF-01 · Convert DOC and PDF contributions to editable Companion pages](enhancements/companion-doc-pdf-to-rvf.md) — Proposed utility for contributors and editors using AM-Notebook.
