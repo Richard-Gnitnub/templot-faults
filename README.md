@@ -83,3 +83,4 @@ Open a draft against `main`. Review the combined diff and record the exact head 
 ## Engineering enhancements
 
 - [RVF-01 · Convert DOC and PDF contributions to editable Companion pages](enhancements/companion-doc-pdf-to-rvf.md) — Proposed utility for contributors and editors using AM-Notebook.
+- [SB-01 · Open-source Sketchboard for Templot5](enhancements/sketchboard/README.md) — [12 user requirements](enhancements/sketchboard/requirements.md), [integration and provenance review](enhancements/sketchboard/provenance.md) and [247-file register](enhancements/sketchboard/file-register.csv).
